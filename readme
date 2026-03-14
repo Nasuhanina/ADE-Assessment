@@ -1,0 +1,84 @@
+Assumptions:
+1. Table images are clear and readable by OCR.
+2. The first column strictly contains the following keys in order:
+
+Aircraft Model
+Registration Number
+Departure Airport
+Arrival Airport
+Crew
+Fuel
+Load
+Defect Message
+
+Scope:
+1. Extracts exactly 8 rows from the first column to ensure consistency of data.
+2. Extracts the corresponding values from the second column.
+3. Outputs a JSON object mapping first column keys to second column values.
+
+Constraints:
+1. Designed for scanned table images; OCR quality depends on image clarity.
+2. Extra rows beyond the 8 predefined keys are ignored.
+3. Multi-line or wrapped text in the second column may require manual adjustment of row thresholds.
+
+
+Approach
+This solution extracts structured JSON data from a scanned table image containing aircraft information. The workflow follows these steps:
+
+Image Preprocessing:
+1. Load the table image using OpenCV.
+2. Convert to grayscale and apply a binary inverse threshold to enhance text visibility for OCR.
+3. Optionally, dilate the image to merge nearby letters and improve text recognition.
+
+First Column Detection (This is to ensure correct word extraction from the first column) :
+1. Run OCR using pytesseract to detect all words and their bounding boxes.
+3. Filter words on the left half of the image (first column) to separate the first column from the second column.
+4. Group words into rows using their y-coordinates, accounting for minor vertical variations with a row threshold.
+5. Assign predefined keys (Aircraft Model, Registration Number, etc.) strictly in order, ensuring that OCR errors in the first column do not affect key mapping.
+
+Second Column Extraction:
+1. For each first column row, determine the vertical y-range of the row.
+2. Detect words on the right side of the image that fall within the row’s y-range.
+3. Sort these words by x-coordinate (left-to-right) and join them into a string, representing the second column value for that row.
+
+JSON Construction:
+1. Map the predefined keys to their corresponding extracted second column values.
+2. Produce a structured JSON object with keys formatted 
+
+
+Key Design Choices
+
+1. Strict Predefined Key Assignment:
+- The first column is fixed to 8 keys, regardless of OCR accuracy.
+- Ensures consistency and avoids errors caused by misread OCR text.
+
+2. use image instead of PDF 
+- Many PDFs (especially printed tables or scanned forms) do not contain selectable text; they are just images embedded in a PDF.
+
+API Request Sketch
+
+Endpoint POST/extract
+
+Request --> multipart/form-data 
+
+Response : 
+success response : 
+{
+  "status": "success",
+  "data": {
+    "aircraft_model": "Airbus A320",
+    "registration_number": "9M-XX1",
+    "departure_airport": "KUL",
+    "arrival_airport": "SIN",
+    "crew": "4",
+    "fuel": "12k",
+    "load": "150",
+    "defect_message": "Wing 30mm DD 14416L and DD 14416L AC U/S from controller and AC ESS from PG SW found LT to be unserviceable operative"
+  }
+}
+
+failed response : 
+{
+  "status": "error",
+  "message": "No file uploaded"
+}

@@ -1,0 +1,24 @@
+[
+    {
+        "aircraft_model": "Airbus A320",
+        "registration_number": "9M-XX1",
+        "departure_airport": "KYL",
+        "arrival_airport": "SIN",
+        "crew": "4",
+        "fuel": "",
+        "load": "150",
+        "defect_message": "Pome Do auset BvD",
+        "image_file": "image1.png"
+    },
+    {
+        "aircraft_model": "Airbus A320",
+        "registration_number": "9M-XX1",
+        "departure_airport": "KYL",
+        "arrival_airport": "SIN",
+        "crew": "4",
+        "fuel": "",
+        "load": "150",
+        "defect_message": "Pome Do auset BvD",
+        "image_file": "image1.png"
+    }
+]
